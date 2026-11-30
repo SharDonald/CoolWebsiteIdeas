@@ -69,6 +69,28 @@
 
   .status { margin-top: 24px; color: var(--muted); font-size: .8rem; text-align: center; }
   .status button { background: none; border: none; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  li .n { display:block; color: var(--muted); font-size: .8rem; font-weight: 400; margin-top: 2px; }
+  .fab { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5;
+    background: var(--green); color: #000; border: none; border-radius: 999px; padding: 16px 22px;
+    font-size: 1rem; font-weight: 800; box-shadow: 0 4px 16px rgba(0,0,0,.35); cursor: pointer; }
+  .modal { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
+  .modal.open { display: flex; }
+  .sheet { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--bg); color: var(--text);
+    border-top: 3px solid var(--green); border-radius: 18px 18px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .sheet h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .sheet label { display: block; margin: 12px 0 4px; font-size: .85rem; color: var(--muted); font-weight: 600; }
+  .sheet input[type=text], .sheet select { width: 100%; font-size: 1.05rem; padding: 13px 14px; border-radius: 10px;
+    border: 2px solid var(--line); background: var(--card); color: var(--text); outline: none; }
+  .sheet input:focus, .sheet select:focus { border-color: var(--green); }
+  .row { display: flex; gap: 10px; } .row > div { flex: 1; }
+  .btn { width: 100%; padding: 15px; border-radius: 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; border: 2px solid var(--green); }
+  .btn.main { background: var(--green); color: #000; margin-top: 18px; }
+  .btn.alt { background: transparent; color: var(--text); margin-top: 8px; }
+  .btn.cancel { border-color: var(--line); background: transparent; color: var(--muted); margin-top: 8px; }
+  #preview { display: none; width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; margin-top: 10px; background: var(--card); }
+  .hint { font-size: .85rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .warn { color: var(--green); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -87,12 +109,41 @@
   <div class="status"><span id="count">Loading…</span> · <button id="refresh" type="button">Refresh</button></div>
 </main>
 
+<button class="fab" id="addBtn" type="button">＋ Add DVD</button>
+
+<div class="modal" id="modal">
+  <div class="sheet" role="dialog" aria-label="Add a DVD">
+    <h2>Add a DVD</h2>
+    <button class="btn alt" id="photoBtn" type="button" style="margin-top:0">📷 Take a photo of the spine or cover</button>
+    <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+    <img id="preview" alt="">
+    <div class="hint" id="ocrHint">Or just type it below.</div>
+
+    <label for="fTitle">Title</label>
+    <input id="fTitle" type="text" autocomplete="off" autocapitalize="words">
+    <div class="hint" id="dupHint"></div>
+    <div class="row">
+      <div><label for="fYear">Year (optional)</label><input id="fYear" type="text" inputmode="numeric" maxlength="4"></div>
+      <div><label for="fFormat">Format</label>
+        <select id="fFormat"><option>DVD</option><option>Blu-ray</option><option>4K</option></select></div>
+    </div>
+    <label for="fNotes">Notes (optional)</label>
+    <input id="fNotes" type="text" autocomplete="off">
+    <button class="btn main" id="saveBtn" type="button">Save to my collection</button>
+    <button class="btn cancel" id="cancelBtn" type="button">Cancel</button>
+  </div>
+</div>
+
 <script>
 /* ============ SETTINGS ============
    1. In Google Sheets: File → Share → Publish to web → pick your sheet tab → "Comma-separated values (.csv)" → Publish.
    2. Paste the link between the quotes below.
-   Leave empty to use sample.csv (demo data). */
+   Leave empty to use dvds.csv (the starter list that came with the app).
+   3. To let the app ADD DVDs to the Sheet, deploy apps-script.gs (steps are inside that file)
+      and paste the Web app URL + the same token below. */
 const SHEET_CSV_URL = "";
+const SCRIPT_URL = "";
+const SCRIPT_TOKEN = "change-me";
 /* ================================== */
 
 const $ = id => document.getElementById(id);
@@ -128,12 +179,18 @@ function norm(s) {
 function load(rows) {
   const head = rows[0].map(h => h.trim().toLowerCase());
   const ti = Math.max(0, head.indexOf("title"));
-  const yi = head.indexOf("year"), fi = head.indexOf("format");
+  const yi = head.indexOf("year"), fi = head.indexOf("format"), ni = head.indexOf("notes");
   movies = rows.slice(1).map(r => {
     const title = (r[ti] || "").trim();
     const meta = [yi > -1 && r[yi], fi > -1 && r[fi]].filter(Boolean).map(x => x.trim()).join(" · ");
-    return { title, meta, n: norm(title) };
-  }).filter(m => m.title).sort((a, b) => a.n.localeCompare(b.n));
+    return { title, meta, note: ni > -1 ? (r[ni] || "").trim() : "", n: norm(title) };
+  }).filter(m => m.title);
+  // keep my on-phone additions until the Sheet's own copy shows up
+  const have = new Set(movies.map(m => m.n));
+  const local = getLocal().filter(d => !have.has(norm(d.title)));
+  setLocal(local);
+  movies = movies.concat(local.map(d => ({ title: d.title, meta: [d.year, d.format].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) })));
+  movies.sort((a, b) => a.n.localeCompare(b.n));
   $("count").textContent = movies.length + " DVDs in your collection";
   render();
 }
@@ -160,10 +217,12 @@ function render() {
   else { v.className = "verdict no"; v.innerHTML = "✗ Not in your collection.<small>Looks safe to buy.</small>"; }
   ul.innerHTML = hits.map(m => item(m, raw)).join("");
 }
-const item = (m, q) => `<li><span class="t">${highlight(m.title, q)}</span><span class="m">${esc(m.meta)}</span></li>`;
+const item = (m, q) => `<li><span class="t">${highlight(m.title, q)}${m.note ? `<span class="n">${esc(m.note)}</span>` : ""}</span><span class="m">${esc(m.meta)}</span></li>`;
+function getLocal() { try { return JSON.parse(localStorage.getItem("dvdcheck-local") || "[]"); } catch (e) { return []; } }
+function setLocal(a) { try { localStorage.setItem("dvdcheck-local", JSON.stringify(a)); } catch (e) {} }
 
 async function fetchData(force) {
-  const url = SHEET_CSV_URL || "sample.csv";
+  const url = SHEET_CSV_URL || "dvds.csv";
   try {
     const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
@@ -176,6 +235,91 @@ async function fetchData(force) {
     else $("count").textContent = "Couldn't load your list. Check the link in index.html.";
   }
 }
+
+/* ---------- Add a DVD ---------- */
+const modal = $("modal");
+function openAdd(prefill) {
+  ["fTitle","fYear","fNotes"].forEach(id => $(id).value = "");
+  $("fTitle").value = prefill || ""; $("preview").style.display = "none";
+  $("ocrHint").textContent = "Or just type it below."; $("dupHint").textContent = "";
+  modal.classList.add("open"); checkDup(); setTimeout(() => $("fTitle").focus(), 50);
+}
+const closeAdd = () => modal.classList.remove("open");
+function checkDup() {
+  const n = norm($("fTitle").value);
+  const hit = n && movies.find(m => m.n === n);
+  $("dupHint").innerHTML = hit ? '<span class="warn">Heads up: you already own "' + esc(hit.title) + '".</span>' : "";
+}
+async function saveDvd() {
+  const title = $("fTitle").value.trim();
+  if (!title) { $("fTitle").focus(); return; }
+  const d = { title, year: $("fYear").value.trim(), format: $("fFormat").value, notes: $("fNotes").value.trim() };
+  setLocal(getLocal().concat([d]));
+  let msg = "Saved on this phone.";
+  if (SCRIPT_URL) {
+    try {
+      await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ ...d, token: SCRIPT_TOKEN }) });
+      msg = "Saved to your Google Sheet.";
+    } catch (e) { msg = "Saved on this phone only (couldn't reach the Sheet)."; }
+  }
+  closeAdd(); fetchLocalOnly(); $("count").textContent = msg + " " + movies.length + " DVDs.";
+}
+function fetchLocalOnly() {   // re-merge without hitting the network
+  const have = new Set(movies.map(m => m.n)), d = getLocal().pop();
+  if (d && !have.has(norm(d.title))) {
+    movies.push({ title: d.title, meta: [d.year, d.format].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) });
+    movies.sort((a, b) => a.n.localeCompare(b.n));
+  }
+  render();
+}
+
+// Photo → suggested title using in-browser OCR (needs internet; always double-check the result)
+let tessLoading = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  return tessLoading || (tessLoading = new Promise((ok, bad) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+    s.onload = ok; s.onerror = () => bad(new Error("offline")); document.head.appendChild(s);
+  }));
+}
+function toCanvas(img, deg) {
+  const max = 1400, sc = Math.min(1, max / Math.max(img.width, img.height));
+  const w = img.width * sc, h = img.height * sc, c = document.createElement("canvas");
+  const swap = deg % 180 !== 0; c.width = swap ? h : w; c.height = swap ? w : h;
+  const x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate(deg * Math.PI / 180);
+  x.drawImage(img, -w / 2, -h / 2, w, h); return c;
+}
+async function readPhoto(file) {
+  const url = URL.createObjectURL(file), pv = $("preview");
+  pv.src = url; pv.style.display = "block";
+  $("ocrHint").textContent = "Reading the photo… (a few seconds)";
+  try {
+    await loadTesseract();
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    // spines are sideways, so try upright and both rotations and keep the most confident read
+    let best = { conf: 0, text: "" };
+    for (const deg of [0, 90, 270]) {
+      const r = await Tesseract.recognize(toCanvas(img, deg), "eng");
+      const lines = r.data.lines.filter(l => l.confidence > 55 && /[A-Za-z]{3,}/.test(l.text))
+        .sort((a, b) => b.text.length - a.text.length);
+      if (lines.length && r.data.confidence > best.conf) best = { conf: r.data.confidence, text: lines[0].text.replace(/[^A-Za-z0-9'&:!?., -]/g, " ").replace(/\s+/g, " ").trim() };
+    }
+    if (best.text) {
+      $("fTitle").value = best.text.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+      $("ocrHint").textContent = "Suggested from the photo. Please check the spelling."; checkDup();
+    } else $("ocrHint").textContent = "Couldn't read it. Type the title below.";
+  } catch (e) { $("ocrHint").textContent = "Photo reading needs internet. Type the title below."; }
+  $("fTitle").focus();
+}
+
+$("addBtn").addEventListener("click", () => openAdd($("q").value.trim()));
+$("cancelBtn").addEventListener("click", closeAdd);
+$("modal").addEventListener("click", e => { if (e.target === modal) closeAdd(); });
+$("saveBtn").addEventListener("click", saveDvd);
+$("fTitle").addEventListener("input", checkDup);
+$("photoBtn").addEventListener("click", () => $("photo").click());
+$("photo").addEventListener("change", e => { if (e.target.files[0]) readPhoto(e.target.files[0]); e.target.value = ""; });
 
 $("q").addEventListener("input", render);
 $("refresh").addEventListener("click", () => fetchData(true));
