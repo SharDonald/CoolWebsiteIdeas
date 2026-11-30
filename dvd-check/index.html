@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DVD Check">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>DVD Check</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #0a0a0a;
+    --muted: #5b5b5b;
+    --card: #f3f3f3;
+    --line: #dcdcdc;
+    --green: #00a84f;       /* accent */
+    --green-soft: #e3f7ec;
+    --no: #0a0a0a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --text: #ffffff;
+      --muted: #a8a8a8;
+      --card: #111111;
+      --line: #2a2a2a;
+      --green: #1fff7a;
+      --green-soft: #06230f;
+      --no: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { min-height: 100vh; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 0 48px; }
+
+  h1 { margin: 0 0 4px; font-size: 2rem; letter-spacing: .02em; font-weight: 800; }
+  h1 span { color: var(--green); }
+  .sub { margin: 0 0 20px; color: var(--muted); font-size: .95rem; }
+
+  .search { position: sticky; top: 0; background: var(--bg); padding: 8px 0 12px; z-index: 2; }
+  input[type=search] {
+    width: 100%; font-size: 1.15rem; padding: 16px 18px; border-radius: 14px;
+    border: 2px solid var(--line); background: var(--card); color: var(--text);
+    outline: none; -webkit-appearance: none; appearance: none;
+  }
+  input[type=search]:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+  .verdict { margin: 12px 0 8px; padding: 18px; border-radius: 14px; border: 2px solid var(--line);
+    font-size: 1.25rem; font-weight: 700; display: none; }
+  .verdict.yes { display: block; border-color: var(--green); background: var(--green-soft); }
+  .verdict.yes b { color: var(--green); }
+  .verdict.no  { display: block; }
+  .verdict small { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); font-size: .9rem; }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-bottom: 8px; background: var(--card);
+    border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 10px; }
+  li .t { font-weight: 600; }
+  li .m { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  mark { background: transparent; color: var(--green); font-weight: 800; }
+
+  .status { margin-top: 24px; color: var(--muted); font-size: .8rem; text-align: center; }
+  .status button { background: none; border: none; color: var(--green); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DVD<span>✓</span>CHECK</h1>
+  <p class="sub">Type a title. Find out if you already own it.</p>
+
+  <div class="search">
+    <input id="q" type="search" placeholder="Search a DVD title…" autocomplete="off"
+           autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus>
+  </div>
+
+  <div id="verdict" class="verdict" role="status" aria-live="polite"></div>
+  <ul id="results"></ul>
+
+  <div class="status"><span id="count">Loading…</span> · <button id="refresh" type="button">Refresh</button></div>
+</main>
+
+<script>
+/* ============ SETTINGS ============
+   1. In Google Sheets: File → Share → Publish to web → pick your sheet tab → "Comma-separated values (.csv)" → Publish.
+   2. Paste the link between the quotes below.
+   Leave empty to use sample.csv (demo data). */
+const SHEET_CSV_URL = "";
+/* ================================== */
+
+const $ = id => document.getElementById(id);
+let movies = [];
+
+// Simple CSV parser (handles quotes and commas inside titles)
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i+1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ""; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i+1] === '\n') i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+
+// Make titles comparable: lowercase, no accents/punctuation, "&"→"and", drop leading "the/a/an"
+function norm(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ").trim().replace(/^(the|a|an) /, "");
+}
+
+function load(rows) {
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const ti = Math.max(0, head.indexOf("title"));
+  const yi = head.indexOf("year"), fi = head.indexOf("format");
+  movies = rows.slice(1).map(r => {
+    const title = (r[ti] || "").trim();
+    const meta = [yi > -1 && r[yi], fi > -1 && r[fi]].filter(Boolean).map(x => x.trim()).join(" · ");
+    return { title, meta, n: norm(title) };
+  }).filter(m => m.title).sort((a, b) => a.n.localeCompare(b.n));
+  $("count").textContent = movies.length + " DVDs in your collection";
+  render();
+}
+
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function highlight(title, q) {
+  const i = title.toLowerCase().indexOf(q.toLowerCase());
+  if (!q || i < 0) return esc(title);
+  return esc(title.slice(0, i)) + "<mark>" + esc(title.slice(i, i + q.length)) + "</mark>" + esc(title.slice(i + q.length));
+}
+
+function render() {
+  const raw = $("q").value.trim(), q = norm(raw);
+  const v = $("verdict"), ul = $("results");
+  v.className = "verdict"; v.innerHTML = "";
+  if (!q) {   // nothing typed: show the full list
+    ul.innerHTML = movies.map(m => item(m, "")).join("");
+    return;
+  }
+  const hits = movies.filter(m => m.n.includes(q) || q.split(" ").every(w => m.n.includes(w)));
+  const exact = hits.some(m => m.n === q);
+  if (exact) { v.className = "verdict yes"; v.innerHTML = "<b>✓ YES — you own it.</b>"; }
+  else if (hits.length) { v.className = "verdict yes"; v.innerHTML = "<b>Possible match</b> — " + hits.length + " found.<small>Check the list below before you buy.</small>"; }
+  else { v.className = "verdict no"; v.innerHTML = "✗ Not in your collection.<small>Looks safe to buy.</small>"; }
+  ul.innerHTML = hits.map(m => item(m, raw)).join("");
+}
+const item = (m, q) => `<li><span class="t">${highlight(m.title, q)}</span><span class="m">${esc(m.meta)}</span></li>`;
+
+async function fetchData(force) {
+  const url = SHEET_CSV_URL || "sample.csv";
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    try { localStorage.setItem("dvdcheck-csv", text); } catch (e) {}
+    load(parseCSV(text));
+  } catch (e) {
+    let cached = null; try { cached = localStorage.getItem("dvdcheck-csv"); } catch (e2) {}
+    if (cached) { load(parseCSV(cached)); $("count").textContent += " (offline copy)"; }
+    else $("count").textContent = "Couldn't load your list. Check the link in index.html.";
+  }
+}
+
+$("q").addEventListener("input", render);
+$("refresh").addEventListener("click", () => fetchData(true));
+fetchData();
+</script>
+</body>
+</html>
