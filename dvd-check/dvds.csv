@@ -1,76 +1,181 @@
-Title,Year,Format,Notes
-RoboCop,,DVD,
-Snoop Dogg's Hood of Horror,,DVD,
-Triple Terror Collection,,DVD,Box set - check which films are inside
-Copycat,,DVD,
-The Butterfly Effect (Collection),,DVD,
-Boiler Room,,DVD,
-Ricochet,,DVD,
-The John Singleton Collection,,DVD,4-movie collection - check which films are inside
-Kung Fu Hustle,,DVD,
-The Hangover (Unrated),,DVD,
-Tropic Thunder (2-Disc Director's Cut),,DVD,
-There's Something About Mary,,DVD,
-American Gangster,,DVD,
-Shaft,,DVD,
-High School High,,DVD,
-The Incredibles,,DVD,
-The Usual Suspects,,Blu-ray,
-The Bodyguard,,DVD,
-Lean on Me,,DVD,
-Reservoir Dogs (Special Edition),,DVD,
-Eddie Murphy Delirious,,DVD,
-The Dark Knight,,DVD,
-Predator,,DVD,
-World War Z,,Blu-ray,
-3 Film Collection (The Goonies / Gremlins / Gremlins 2),,DVD,
-The Goonies,,DVD,In 3 Film Collection
-Gremlins,,DVD,In 3 Film Collection
-Gremlins 2: The New Batch,,DVD,In 3 Film Collection
-The Mask (Platinum Series),,DVD,
-The Kingdom,,DVD,
-Under Siege,,DVD,
-I Am Legend / The Book of Eli (Double Feature),,DVD,
-I Am Legend,,DVD,In Double Feature
-The Book of Eli,,DVD,In Double Feature
-Smokin' Aces,,DVD,
-Die Hard Collection,,Blu-ray,Die Hard / Die Hard 2 / With a Vengeance / Live Free or Die Hard
-Die Hard,,Blu-ray,In Die Hard Collection
-Die Hard 2: Die Harder,,Blu-ray,In Die Hard Collection
-Die Hard with a Vengeance,,Blu-ray,In Die Hard Collection
-Live Free or Die Hard,,Blu-ray,In Die Hard Collection
-The Matrix,1999,DVD,
-The Players Club,,DVD,
-Enemy Territory,,DVD,
-Friday (Deluxe Edition),,DVD,
-The Eddie Murphy Comedy Collection,,DVD,
-Black Dynamite,,DVD,
-Half Baked (Fully Baked Edition),,DVD,
-Who's the Man?,,DVD,
-Fear of a Black Hat,,DVD,
-R. Kelly: Trapped in the Closet (Chapters 1-12),,DVD,
-R. Kelly: Trapped in the Closet (Chapters 13-22),,DVD,
-Blade Collection (4 Film Favorites),,DVD,
-Richard Pryor Triple Feature,,DVD,
-Blankman,,DVD,
-The Richard Pryor Show,,DVD,
-In Living Color: Season One,,DVD,
-In Living Color: Season Two,,DVD,
-In Living Color: Season Three,,DVD,
-In Living Color: Season Four,,DVD,
-In Living Color: Season Five,,DVD,
-Chappelle's Show: Season 1 (Uncensored),,DVD,
-Chappelle's Show: Season 2 (Uncensored),,DVD,
-Chappelle's Show: The Lost Episodes (Uncensored),,DVD,
-Deja Vu,,DVD,
-I'm Gonna Git You Sucka,,DVD,
-4 Film Favorites: Suspense Collection,,DVD,Box set - check which films are inside
-Blue Streak,,DVD,
-All About the Benjamins,,DVD,
-White Chicks,,DVD,
-V: The Complete Series,,Blu-ray,
-Tales from the Darkside: The Complete Series,,DVD,
-Law Abiding Citizen,,DVD,
-The Warriors (Ultimate Director's Cut),,DVD,
-Hancock,,DVD,
-Tales from the Hood,,Blu-ray,
+Title,Year,Format,Notes,Count
+RoboCop,,DVD,,1
+Snoop Dogg's Hood of Horror,,DVD,,1
+Triple Terror Collection,,DVD,Box set - check which films are inside,1
+Copycat,,DVD,,1
+The Butterfly Effect (Collection),,DVD,,1
+Boiler Room,,DVD,,1
+Ricochet,,DVD,,1
+The John Singleton Collection,,DVD,4-movie collection - check which films are inside,1
+Kung Fu Hustle,,DVD,,1
+The Hangover (Unrated),,DVD,,1
+Tropic Thunder (2-Disc Director's Cut),,DVD,,1
+There's Something About Mary,,DVD,,1
+American Gangster,,DVD,,1
+Shaft,,DVD,,1
+High School High,,DVD,,1
+The Incredibles,,DVD,,1
+The Usual Suspects,,Blu-ray,,1
+The Bodyguard,,DVD,,1
+Lean on Me,,DVD,,1
+Reservoir Dogs (Special Edition),,DVD,,1
+Eddie Murphy Delirious,,DVD,,1
+The Dark Knight,,DVD,,1
+Predator,,DVD,,1
+World War Z,,Blu-ray,,1
+3 Film Collection (The Goonies / Gremlins / Gremlins 2),,DVD,,1
+The Goonies,,DVD,In 3 Film Collection,1
+Gremlins,,DVD,In 3 Film Collection,1
+Gremlins 2: The New Batch,,DVD,In 3 Film Collection,1
+The Mask (Platinum Series),,DVD,,1
+The Kingdom,,DVD,,1
+Under Siege,,DVD,,1
+I Am Legend / The Book of Eli (Double Feature),,DVD,,1
+I Am Legend,,DVD,In Double Feature,1
+The Book of Eli,,DVD,In Double Feature,1
+Smokin' Aces,,DVD,,1
+Die Hard Collection,,Blu-ray,Die Hard / Die Hard 2 / With a Vengeance / Live Free or Die Hard,1
+Die Hard,,Blu-ray,In Die Hard Collection,1
+Die Hard 2: Die Harder,,Blu-ray,In Die Hard Collection,1
+Die Hard with a Vengeance,,Blu-ray,In Die Hard Collection,1
+Live Free or Die Hard,,Blu-ray,In Die Hard Collection,1
+The Matrix,1999,DVD,,1
+The Players Club,,DVD,,1
+Enemy Territory,,DVD,,1
+Friday (Deluxe Edition),,DVD,,1
+The Eddie Murphy Comedy Collection,,DVD,,1
+Black Dynamite,,DVD,,1
+Half Baked (Fully Baked Edition),,DVD,,1
+Who's the Man?,,DVD,,1
+Fear of a Black Hat,,DVD,,1
+R. Kelly: Trapped in the Closet (Chapters 1-12),,DVD,,1
+R. Kelly: Trapped in the Closet (Chapters 13-22),,DVD,,1
+Blade Collection (4 Film Favorites),,DVD,,1
+Richard Pryor Triple Feature,,DVD,,1
+Blankman,,DVD,,1
+The Richard Pryor Show,,DVD,,1
+In Living Color: Season One,,DVD,,1
+In Living Color: Season Two,,DVD,,1
+In Living Color: Season Three,,DVD,,1
+In Living Color: Season Four,,DVD,,1
+In Living Color: Season Five,,DVD,,1
+Chappelle's Show: Season 1 (Uncensored),,DVD,,1
+Chappelle's Show: Season 2 (Uncensored),,DVD,,1
+Chappelle's Show: The Lost Episodes (Uncensored),,DVD,,1
+Deja Vu,,DVD,,1
+I'm Gonna Git You Sucka,,DVD,,1
+4 Film Favorites: Suspense Collection,,DVD,Box set - check which films are inside,1
+Blue Streak,,DVD,,1
+All About the Benjamins,,DVD,,1
+White Chicks,,DVD,,1
+V: The Complete Series,,Blu-ray,,1
+Tales from the Darkside: The Complete Series,,DVD,,1
+Law Abiding Citizen,,DVD,,1
+The Warriors (Ultimate Director's Cut),,DVD,,1
+Hancock,,DVD,,1
+Tales from the Hood,,Blu-ray,,1
+One Hour Photo,,DVD,,1
+The Nutty Professor,,DVD,Spine partly hidden - please confirm,1
+Outbreak,,DVD,,1
+The Waterboy,,DVD,Widescreen,1
+The Departed,,DVD,,1
+S.W.A.T.,,DVD,"3 copies seen: widescreen, full screen, and one more in the clear bag",3
+The Green Mile,,DVD,,1
+The Siege,,DVD,,1
+Analyze That,,DVD,,1
+Analyze This,,DVD,,1
+Used Cars,,DVD,,1
+American Wedding (Unrated),,DVD,,1
+Ferris Bueller's Day Off,,DVD,2 editions: Paramount widescreen + Bueller...Bueller Edition,2
+Whores' Glory,,DVD,,1
+Face/Off,,DVD,,1
+6-Film Collection (Wild Card / The Bank Job / War / Transporter 3 / Crank / Crank 2),,DVD,,1
+Wild Card,,DVD,In 6-Film Collection,1
+The Bank Job,,DVD,In 6-Film Collection,1
+War,,DVD,In 6-Film Collection,1
+Transporter 3,,DVD,In 6-Film Collection,1
+Crank,,DVD,In 6-Film Collection,1
+Crank 2: High Voltage,,DVD,In 6-Film Collection,1
+Collateral,,DVD,,1
+Point Break,,DVD,,1
+Ghostbusters,,DVD,,1
+Species,,DVD,Spine partly hidden - please confirm,1
+Horror Collection (10 Movies),,DVD,Box set,1
+Kingpin,,DVD,,1
+A Christmas Story,,DVD,,1
+Signs,,DVD,,1
+Liar Liar (Collector's Edition),,DVD,,1
+The Mist,,DVD,,1
+Horror (Over 14 Hours),,DVD,Box set - title partly hidden,1
+Cadillac Man,,DVD,,1
+Big Box of ... (10 Movies),,DVD,"Box set - title cut off, please confirm",1
+Big Box of Horror (15 Movies),,DVD,Box set,1
+Collection (Over 21 Hours),,DVD,"Horror box set - title cut off, please confirm",1
+Big Box of ... (9 Movies),,DVD,"Box set - title cut off, please confirm",1
+Snapped,,DVD,,1
+Jason Slasher Collection,,DVD,Jason Goes to Hell / Jason X / Freddy vs. Jason,1
+Jason Goes to Hell,,DVD,In Jason Slasher Collection,1
+Jason X,,DVD,In Jason Slasher Collection,1
+Freddy vs. Jason,,DVD,In Jason Slasher Collection,1
+The Adventures of Indiana Jones: The Complete DVD Movie Collection,,DVD,Box set,1
+Fists of Death,,DVD,Sealed,1
+Batman Begins,,DVD,,1
+The Goonies,,DVD,Standalone disc,2
+Slumdog Millionaire,,DVD,,1
+Saving Private Ryan,,DVD,,1
+4 Film Favorites: Lethal Weapon Collection,,DVD,2 copies: Canadian bilingual + US edition,2
+Cloverfield,,DVD,,1
+Soap: The Complete First Season,,DVD,,1
+The Hangover Trilogy,,DVD,,1
+Scary Movie 4 / Superhero Movie (Double Feature),,DVD,,1
+Scary Movie 4,,DVD,In Double Feature,1
+Superhero Movie,,DVD,In Double Feature,1
+Thrills & Chills!,,DVD,4-disc set,1
+It's Always Sunny in Philadelphia: Complete Seasons 1 & 2,,DVD,,1
+Misery,,DVD,"2 copies: one sealed, one MGM",2
+4 Film Favorites: A Nightmare on Elm Street 1-4,,DVD,2 copies seen - please confirm,2
+Tropical Aquarium (Living Art),,DVD,Audio/video mood DVD,1
+Final Destination 5 Film Collection,,DVD,,1
+Poltergeist Collection,,DVD,Spine partly hidden,1
+My Cousin Vinny,,DVD,,1
+The Purge,,Blu-ray,,1
+Running Scared,,DVD,,1
+Orphan,,DVD,,1
+The Sixth Sense,,DVD,,1
+Pet Sematary 2-Movie Collection,,DVD,2-disc set,1
+Scream (Exclusive Bonus DVD/DVD-ROM),,DVD,,1
+Stir of Echoes (Special Edition),,DVD,,1
+WarGames,,DVD,,1
+The Fugitive,,DVD,,1
+Live Wire,,DVD,,1
+Stand by Me,,DVD,,1
+Splash,,DVD,,1
+Falling Down,,DVD,,1
+Ghost,,DVD,,1
+Ocean's Eleven,,DVD,,1
+I Love You Phillip Morris,,DVD,,1
+Rollerball (Special Edition),,DVD,,1
+True Lies,,DVD,,1
+A Time to Kill,,DVD,,1
+4 Film Favorites: Ocean's Collection,,DVD,,1
+A Few Good Men,,DVD,,1
+Lucky Number Slevin,,DVD,,1
+Red Dragon (Collector's Edition),,DVD,2 copies,2
+4 Film Favorites: Urban Life Collection,,DVD,Box set - check which films are inside,1
+The Devil's Advocate / Insomnia (Double Feature),,DVD,,1
+The Devil's Advocate,,DVD,In Double Feature,1
+Insomnia,,DVD,In Double Feature,1
+Seven,,DVD,,1
+Total Recall (Special Edition),,DVD,,1
+Bruce Almighty,,DVD,,1
+Hollow Man,,DVD,,1
+Horrible Bosses,,DVD,,1
+Flatliners,,DVD,,1
+Hannibal,,DVD,,1
+2 Film Collection (The Goonies / Gremlins),,DVD,,1
+The Mummy (Collector's Edition),,DVD,,1
+Saw III,,DVD,Handwritten spine - please confirm,1
+Split,,DVD,,1
+Tales from the Crypt Double Feature (Bordello of Blood / Demon Knight),,DVD,,1
+Bordello of Blood,,DVD,In Tales from the Crypt Double Feature,1
+Demon Knight,,DVD,In Tales from the Crypt Double Feature,1

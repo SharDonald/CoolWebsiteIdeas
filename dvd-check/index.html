@@ -127,6 +127,8 @@
       <div><label for="fFormat">Format</label>
         <select id="fFormat"><option>DVD</option><option>Blu-ray</option><option>4K</option></select></div>
     </div>
+    <label for="fCount">Copies you own</label>
+    <input id="fCount" type="text" inputmode="numeric" maxlength="2" value="1">
     <label for="fNotes">Notes (optional)</label>
     <input id="fNotes" type="text" autocomplete="off">
     <button class="btn main" id="saveBtn" type="button">Save to my collection</button>
@@ -179,17 +181,18 @@ function norm(s) {
 function load(rows) {
   const head = rows[0].map(h => h.trim().toLowerCase());
   const ti = Math.max(0, head.indexOf("title"));
-  const yi = head.indexOf("year"), fi = head.indexOf("format"), ni = head.indexOf("notes");
+  const yi = head.indexOf("year"), fi = head.indexOf("format"), ni = head.indexOf("notes"), ci = head.indexOf("count");
   movies = rows.slice(1).map(r => {
     const title = (r[ti] || "").trim();
-    const meta = [yi > -1 && r[yi], fi > -1 && r[fi]].filter(Boolean).map(x => x.trim()).join(" · ");
+    const cnt = ci > -1 ? parseInt(r[ci], 10) || 1 : 1;
+    const meta = [yi > -1 && r[yi], fi > -1 && r[fi], cnt > 1 && "×" + cnt].filter(Boolean).map(x => x.trim()).join(" · ");
     return { title, meta, note: ni > -1 ? (r[ni] || "").trim() : "", n: norm(title) };
   }).filter(m => m.title);
   // keep my on-phone additions until the Sheet's own copy shows up
   const have = new Set(movies.map(m => m.n));
   const local = getLocal().filter(d => !have.has(norm(d.title)));
   setLocal(local);
-  movies = movies.concat(local.map(d => ({ title: d.title, meta: [d.year, d.format].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) })));
+  movies = movies.concat(local.map(d => ({ title: d.title, meta: [d.year, d.format, d.count > 1 && "×" + d.count].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) })));
   movies.sort((a, b) => a.n.localeCompare(b.n));
   $("count").textContent = movies.length + " DVDs in your collection";
   render();
@@ -210,8 +213,9 @@ function render() {
     ul.innerHTML = movies.map(m => item(m, "")).join("");
     return;
   }
-  const hits = movies.filter(m => m.n.includes(q) || q.split(" ").every(w => m.n.includes(w)));
-  const exact = hits.some(m => m.n === q);
+  const cq = q.replace(/ /g, ""), sq = m => m.n.replace(/ /g, "");
+  const hits = movies.filter(m => m.n.includes(q) || sq(m).includes(cq) || q.split(" ").every(w => m.n.includes(w)));
+  const exact = hits.some(m => sq(m) === cq);
   if (exact) { v.className = "verdict yes"; v.innerHTML = "<b>✓ YES — you own it.</b>"; }
   else if (hits.length) { v.className = "verdict yes"; v.innerHTML = "<b>Possible match</b> — " + hits.length + " found.<small>Check the list below before you buy.</small>"; }
   else { v.className = "verdict no"; v.innerHTML = "✗ Not in your collection.<small>Looks safe to buy.</small>"; }
@@ -239,7 +243,7 @@ async function fetchData(force) {
 /* ---------- Add a DVD ---------- */
 const modal = $("modal");
 function openAdd(prefill) {
-  ["fTitle","fYear","fNotes"].forEach(id => $(id).value = "");
+  ["fTitle","fYear","fNotes"].forEach(id => $(id).value = ""); $("fCount").value = "1";
   $("fTitle").value = prefill || ""; $("preview").style.display = "none";
   $("ocrHint").textContent = "Or just type it below."; $("dupHint").textContent = "";
   modal.classList.add("open"); checkDup(); setTimeout(() => $("fTitle").focus(), 50);
@@ -253,7 +257,7 @@ function checkDup() {
 async function saveDvd() {
   const title = $("fTitle").value.trim();
   if (!title) { $("fTitle").focus(); return; }
-  const d = { title, year: $("fYear").value.trim(), format: $("fFormat").value, notes: $("fNotes").value.trim() };
+  const d = { title, year: $("fYear").value.trim(), format: $("fFormat").value, count: parseInt($("fCount").value, 10) || 1, notes: $("fNotes").value.trim() };
   setLocal(getLocal().concat([d]));
   let msg = "Saved on this phone.";
   if (SCRIPT_URL) {
@@ -267,7 +271,7 @@ async function saveDvd() {
 function fetchLocalOnly() {   // re-merge without hitting the network
   const have = new Set(movies.map(m => m.n)), d = getLocal().pop();
   if (d && !have.has(norm(d.title))) {
-    movies.push({ title: d.title, meta: [d.year, d.format].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) });
+    movies.push({ title: d.title, meta: [d.year, d.format, d.count > 1 && "×" + d.count].filter(Boolean).join(" · "), note: d.notes || "", n: norm(d.title) });
     movies.sort((a, b) => a.n.localeCompare(b.n));
   }
   render();

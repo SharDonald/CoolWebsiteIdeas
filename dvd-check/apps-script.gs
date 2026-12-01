@@ -11,8 +11,8 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.token !== TOKEN) return out("bad token");
     const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_NAME);
-    if (sh.getLastRow() === 0) sh.appendRow(["Title", "Year", "Format", "Notes", "Added"]);
-    sh.appendRow([String(d.title || "").slice(0, 200), d.year || "", d.format || "", d.notes || "", new Date()]);
+    if (sh.getLastRow() === 0) sh.appendRow(["Title", "Year", "Format", "Notes", "Count", "Added"]);
+    sh.appendRow([String(d.title || "").slice(0, 200), d.year || "", d.format || "", d.notes || "", d.count || 1, new Date()]);
     return out("ok");
   } catch (err) { return out("error: " + err); }
 }
